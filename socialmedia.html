@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mini Social</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    body {
+      background: #f0f2f5;
+      color: #1c1e21;
+      padding: 20px;
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0 20px;
+      border-bottom: 1px solid #ddd;
+    }
+    header h1 {
+      font-size: 24px;
+      font-weight: 600;
+      color: #1877f2;
+    }
+    nav button {
+      padding: 8px 16px;
+      background: #1877f2;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .create-post {
+      margin: 20px 0;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .create-post input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .create-post button {
+      padding: 8px 16px;
+      background: #1877f2;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .post {
+      margin-bottom: 16px;
+      padding: 15px;
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    .post-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .post-header img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 10px;
+    }
+    .post-header .name {
+      font-weight: 600;
+    }
+    .post-content {
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+    .post-actions {
+      display: flex;
+      gap: 16px;
+    }
+    .post-actions button {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: #606770;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .post-actions .liked {
+      color: #1877f2;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Mini Social</h1>
+      <nav>
+        <button id="newPostBtn">New Post</button>
+      </nav>
+    </header>
+
+    <section class="create-post" id="composeSection" style="display: none;">
+      <input type="text" id="postInput" placeholder="What's on your mind?" />
+      <button id="postBtn">Post</button>
+    </section>
+
+    <main id="feed">
+      <!-- Posts will be injected here by JS -->
+    </main>
+  </div>
+
+  <script>
+    // DOM elements
+    const composeSection = document.getElementById("composeSection");
+    const newPostBtn = document.getElementById("newPostBtn");
+    const postInput = document.getElementById("postInput");
+    const postBtn = document.getElementById("postBtn");
+    const feed = document.getElementById("feed");
+
+    // Dummy posts
+    let posts = [
+      {
+        id: 1,
+        name: "Ali",
+        content: "Learning React today!",
+        likes: 12,
+        liked: false
+      },
+      {
+        id: 2,
+        name: "Priya",
+        content: "Just finished my final project at CodeAlpha.",
+        likes: 8,
+        liked: true
+      }
+    ];
+
+    // Toggle compose section
+    newPostBtn.addEventListener("click", () => {
+      composeSection.style.display = composeSection.style.display === "none" ? "block" : "none";
+    });
+
+    // Add new post
+    postBtn.addEventListener("click", () => {
+      const text = postInput.value.trim();
+      if (!text) return;
+      const newId = Math.max(0, ...posts.map(p => p.id)) + 1;
+      posts.unshift({
+        id: newId,
+        name: "You",
+        content: text,
+        likes: 0,
+        liked: false
+      });
+      renderPosts();
+      postInput.value = "";
+      composeSection.style.display = "none";
+    });
+
+    // Like handler
+    function toggleLike(id) {
+      const post = posts.find(p => p.id === id);
+      if (!post) return;
+      if (post.liked) {
+        post.likes--;
+      } else {
+        post.likes++;
+      }
+      post.liked = !post.liked;
+      renderPosts();
+    }
+
+    // Render posts
+    function renderPosts() {
+      feed.innerHTML = "";
+
+      posts.forEach(p => {
+        const postEl = document.createElement("div");
+        postEl.className = "post";
+
+        const avatarSrc = `https://picsum.photos/seed/${p.id}/200/200`;
+
+        postEl.innerHTML = `
+          <div class="post-header">
+            <img src="${avatarSrc}" alt="${p.name}" />
+            <span class="name">${p.name}</span>
+          </div>
+          <div class="post-content">${p.content}</div>
+          <div class="post-actions">
+            <button class="${p.liked ? "liked" : ""}"
+                    onclick="toggleLike(${p.id})">
+              ❤️ ${p.likes}
+            </button>
+          </div>
+        `;
+
+        feed.appendChild(postEl);
+      });
+    }
+
+    // Initial render
+    renderPosts();
+  </script>
+</body>
+</html>
